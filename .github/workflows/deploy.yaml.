@@ -15,14 +15,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q buildradar-global.zip
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install && npx vite build --base=./
-        working-directory: buildradar
+      - name: Build
+        run: |
+          if [ ! -f package.json ] && ls *.zip; then unzip -qo '*.zip'; fi
+          if [ ! -f package.json ]; then cd buildradar; fi
+          npm install
+          npx vite build --base=./
+          mv dist "$GITHUB_WORKSPACE/_site"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: buildradar/dist
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
